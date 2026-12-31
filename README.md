@@ -18,8 +18,8 @@ Demo logins (password `Password123`): `admin@example.com`, `demouser@example.com
 ## Who did what
 | Member | Core feature | Branch |
 |---|---|---|
-| [Name 1] | Projects (`features/projects.py`) | feature/projects |
-| [Name 2] | Datasets (`features/datasets.py`) | feature/datasets |
-| [Name 3] | Issues (`features/issues.py`) | feature/issues |
+| [Zohaib Ahmad] | Projects (`features/projects.py`) | feature/projects |
+| [Chaudhry Bajwa] | Datasets (`features/datasets.py`) | feature/datasets |
+| [Mohid] | Issues (`features/issues.py`) | feature/issues |
 
-Shared (auth, profile, dashboard, templates): [names]
+Shared (auth, profile, dashboard, templates): [Zohaib Ahmad, Chaudhry Bajwa, Mohid]
