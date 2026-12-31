@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ title }}</h1><br><a class="hero-button" href="{{ base }}/new">Add new</a><br><br>
+<form class="row"><input name="q" placeholder="Search by name" value="{{ request.args.q }}">
+{% for name, opts in filters.items() %}<select name="{{ name }}"><option value="">All {{ name.replace('_id','') }}</option>
+{% for v, label in opts %}<option value="{{ v }}" {{ 'selected' if request.args.get(name) == v|string }}>{{ label }}</option>{% endfor %}</select>{% endfor %}
+<button class="link">Search</button><a class="link" href="{{ base }}/">Reset</a></form>
+<div class="panel table-container"><table class="table"><tr>{% for c in columns %}<th>{{ c.title() }}</th>{% endfor %}<th>Actions</th></tr>
+{% for r in rows %}<tr>{% for c in columns %}<td>{{ r[c] }}</td>{% endfor %}<td class="row">
+{% if view %}<a class="link" href="{{ base }}/{{ r.id }}">View</a>{% endif %}<a class="link" href="{{ base }}/{{ r.id }}/edit">Edit</a>
+<form method="post" action="{{ base }}/{{ r.id }}/delete" onsubmit="return confirm('Delete this record?')"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="{{ columns|length + 1 }}">Nothing found.</td></tr>{% endfor %}</table></div>
+{% endblock %}

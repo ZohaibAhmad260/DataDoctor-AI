@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h1>Users</h1><br><div class="panel table-container"><table class="table">
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td><form method="post" class="row">
+<input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ u.id }}">
+<select name="role">{% for r in ['user','admin'] %}<option {{ 'selected' if u.role == r }}>{{ r }}</option>{% endfor %}</select><button class="link">Save role</button></form></td></tr>{% endfor %}
+</table></div>{% endblock %}

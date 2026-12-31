@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ title }}</h1><br><form method="post" class="panel form" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{ csrf() }}">
+{% for name, opts in fields.items() %}{% set cur = request.form.get(name, row[name] if row and row[name] is not none else '')|string %}
+<label for="{{ name }}">{{ name.replace('_id','').title() }}</label>
+{% if opts is none %}<input id="{{ name }}" name="{{ name }}" value="{{ cur }}" required minlength="2" maxlength="100">
+{% else %}<select id="{{ name }}" name="{{ name }}">{% for v, label in opts %}<option value="{{ v }}" {{ 'selected' if cur == v|string }}>{{ label }}</option>{% endfor %}</select>{% endif %}{% endfor %}
+{% if upload %}<label>CSV file (max 10 MB)</label><input type="file" name="file" accept=".csv" required>{% endif %}
+<button class="primary-button">Save</button></form>
+{% endblock %}

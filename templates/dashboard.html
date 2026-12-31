@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Welcome, {{ session.user_name }}</h1><br>
+<div class="stats">{% for k, v in stats.items() %}<div class="stat">{{ k }}<b>{{ v }}</b></div>{% endfor %}</div>
+<div class="panel"><h2>Recent datasets</h2><div class="table-container"><table class="table">
+{% for d in recent %}<tr><td><a href="/datasets/{{ d.id }}">{{ d.name }}</a></td><td>{{ d.rows }} rows</td><td>{{ d.status }}</td></tr>
+{% else %}<tr><td>No datasets yet. <a href="/datasets/new">Upload one</a>.</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataDoctor AI</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head><body>
+<div class="layout"><aside class="sidebar"><div class="brand">✦ DataDoctor <b>AI</b></div>
+{% if session.user_id %}
+<a class="nav-item" href="/">Dashboard</a><a class="nav-item" href="/projects/">Projects</a>
+<a class="nav-item" href="/datasets/">Datasets</a><a class="nav-item" href="/issues/">Issues</a>
+<a class="nav-item" href="/profile">Profile</a>{% if session.role == 'admin' %}<a class="nav-item" href="/users">Users</a>{% endif %}
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="link nav-item">Log out</button></form>
+{% endif %}</aside><main class="main-content">
+{% for c, m in get_flashed_messages(with_categories=true) %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}</main></div>
+<script>
+document.addEventListener("submit", e => {
+  if (e.defaultPrevented || e.target.method !== "post") return;
+  const b = e.target.querySelector("button"), old = b.textContent;
+  b.disabled = true; b.textContent = "Working…";
+  setTimeout(() => { b.disabled = false; b.textContent = old; }, 4000);
+});
+</script></body></html>
