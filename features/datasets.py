@@ -1,4 +1,4 @@
-import os, uuid
+import io, uuid
 import pandas as pd
 from flask import Blueprint, render_template, request, session, redirect, flash, send_file
 from common import *
@@ -8,9 +8,6 @@ STATUS = pairs("Raw", "Cleaned", "Reviewed")
 
 def projects_of(uid):
     return [("", "No project")] + [(p["id"], p["name"]) for p in all_("SELECT * FROM projects WHERE user_id=?", (uid,))]
-
-def path(stored):
-    return os.path.join(UPLOADS, stored)
 
 @bp.route("/")
 @login_required
@@ -32,13 +29,13 @@ def new():
             flash("Choose a CSV file.", "error")
         else:
             stored = f"{uuid.uuid4()}.csv"
-            file.save(path(stored))
+            data = file.read()
             try:
-                df = pd.read_csv(path(stored))
+                df = pd.read_csv(io.BytesIO(data))
             except Exception:
-                os.remove(path(stored))
                 flash("That file could not be read as CSV.", "error")
             else:
+                save_file(stored, data)
                 run("INSERT INTO datasets(user_id,project_id,name,stored,rows,cols,missing,duplicates,status) VALUES(?,?,?,?,?,?,?,?,'Raw')",
                     (session["user_id"], d["project_id"] or None, d["name"], stored, len(df), len(df.columns),
                      int(df.isnull().sum().sum()), int(df.duplicated().sum())))
@@ -63,7 +60,7 @@ def view(rid):
     row = mine("datasets", rid)
     preview, tips = "", []
     try:
-        preview = pd.read_csv(path(row["stored"])).head(5).to_html(index=False, classes="table", border=0)
+        preview = pd.read_csv(io.BytesIO(load_file(row["stored"]))).head(5).to_html(index=False, classes="table", border=0)
     except Exception:
         flash("The CSV file is missing or unreadable.", "error")
     if row["missing"]:
@@ -77,23 +74,24 @@ def view(rid):
 def clean(rid):
     row = mine("datasets", rid)
     try:
-        df = pd.read_csv(path(row["stored"]))
+        df = pd.read_csv(io.BytesIO(load_file(row["stored"])))
         out = df.dropna().drop_duplicates()
-        out.to_csv(path("cleaned_" + row["stored"]), index=False)
+        cleaned = out.to_csv(index=False).encode()
     except Exception:
         flash("Unable to clean this dataset.", "error")
         return redirect(f"/datasets/{rid}")
     run("INSERT INTO cleaning_logs(dataset_id,rows_removed) VALUES(?,?)", (rid, len(df) - len(out)))
     run("UPDATE datasets SET status='Cleaned' WHERE id=?", (rid,))
-    return send_file(path("cleaned_" + row["stored"]), as_attachment=True, download_name="cleaned_dataset.csv")
+    return send_file(io.BytesIO(cleaned), mimetype="text/csv", as_attachment=True, download_name="cleaned_dataset.csv")
 
 @bp.post("/<int:rid>/delete")
 @login_required
 def delete(rid):
     row = mine("datasets", rid)
     run("DELETE FROM datasets WHERE id=?", (rid,))
-    for name in (row["stored"], "cleaned_" + row["stored"]):
-        if os.path.exists(path(name)):
-            os.remove(path(name))
+    try:
+        delete_file(row["stored"])
+    except Exception:
+        pass  # the record is already gone
     flash("Dataset deleted.", "success")
     return redirect("/datasets/")
