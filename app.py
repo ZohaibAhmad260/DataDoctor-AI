@@ -7,10 +7,11 @@ from common import *
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-before-deployment")
 app.permanent_session_lifetime = timedelta(days=7)
-app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024  # Vercel rejects requests over 4.5 MB
 
-with sqlite3.connect(DB) as conn, open(os.path.join(BASE, "schema.sql")) as f:
-    conn.executescript(f.read())
+if not PG_URL:  # Supabase tables are created once with schema_supabase.sql
+    with sqlite3.connect(DB) as conn, open(os.path.join(BASE, "schema.sql")) as f:
+        conn.executescript(f.read())
 
 @app.teardown_appcontext
 def close(_):
@@ -26,7 +27,7 @@ def guard():
     if request.method == "POST" and request.form.get("csrf") != session.get("csrf"):
         abort(400)
     if "user_id" in session:  # role changes apply immediately
-        user = db().execute("SELECT name, role FROM users WHERE id=?", (session["user_id"],)).fetchone()
+        user = query("SELECT name, role FROM users WHERE id=?", (session["user_id"],)).fetchone()
         if user:
             session["user_name"], session["role"] = user["name"], user["role"]
         else:
@@ -45,7 +46,7 @@ def signup():
                 run("INSERT INTO users(name,email,password) VALUES(?,?,?)", (name, email, hash_pw(password)))
                 flash("Account created. Please log in.", "success")
                 return redirect(url_for("login"))
-            except sqlite3.IntegrityError:
+            except IntegrityError:
                 flash("This email is already registered.", "error")
     return render_template("signup.html")
 
@@ -54,7 +55,7 @@ def login():
     if "user_id" in session:
         return redirect(url_for("home"))
     if request.method == "POST":
-        user = db().execute("SELECT * FROM users WHERE email=?", (request.form.get("email", "").strip().lower(),)).fetchone()
+        user = query("SELECT * FROM users WHERE email=?", (request.form.get("email", "").strip().lower(),)).fetchone()
         if user and check_password_hash(user["password"], request.form.get("password", "")):
             session.clear()
             session.permanent = True
@@ -73,7 +74,7 @@ def logout():
 def home():
     where = "" if is_admin() else " WHERE user_id=?"
     args = () if is_admin() else (session["user_id"],)
-    one = lambda sql: db().execute(sql + where, args).fetchone()[0]
+    one = lambda sql: query(sql + where, args).fetchone()[0]
     stats = {
         "Projects": one("SELECT COUNT(*) FROM projects"),
         "Datasets": one("SELECT COUNT(*) FROM datasets"),
@@ -82,7 +83,7 @@ def home():
         "Duplicate rows": one("SELECT COALESCE(SUM(duplicates),0) FROM datasets"),
     }
     if is_admin():
-        stats["Users"] = db().execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        stats["Users"] = query("SELECT COUNT(*) FROM users").fetchone()[0]
     recent = all_(f"SELECT * FROM datasets{where} ORDER BY id DESC LIMIT 5", args)
     return render_template("dashboard.html", stats=stats, recent=recent)
 
@@ -100,9 +101,9 @@ def profile():
                 run("UPDATE users SET name=?, email=? WHERE id=?", (name, email, uid))
                 flash("Profile saved.", "success")
                 return redirect(url_for("profile"))
-            except sqlite3.IntegrityError:
+            except IntegrityError:
                 flash("That email is already used.", "error")
-    user = db().execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    user = query("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
     return render_template("profile.html", user=user)
 
 @app.route("/users", methods=["GET", "POST"])
