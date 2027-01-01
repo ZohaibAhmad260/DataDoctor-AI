@@ -1,7 +1,7 @@
 # DataDoctor AI
 Data cleaning and analysis web app built with Flask.
 
-**Live app:** PASTE_YOUR_MAIN_VERCEL_LINK
+**Live app:** [PASTE_YOUR_MAIN_VERCEL_LINK](https://data-doctor-hpdss0nae-zohaib-projects2.vercel.app/)
 
 ## Tech
 - Hosting: Vercel
