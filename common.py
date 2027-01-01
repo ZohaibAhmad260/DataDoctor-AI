@@ -3,8 +3,9 @@ from functools import wraps
 from flask import g, session, redirect, url_for, abort, request, flash
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(BASE, "datadoctor_v2.db")
-UPLOADS = os.path.join(BASE, "uploads")
+DATA = "/tmp" if os.environ.get("VERCEL") else BASE
+DB = os.path.join(DATA, "datadoctor_v2.db")
+UPLOADS = os.path.join(DATA, "uploads")
 os.makedirs(UPLOADS, exist_ok=True)
 
 def db():
