@@ -1,25 +1,42 @@
 # DataDoctor AI
-Data cleaning and analysis web app (Flask + SQLite).
+Data cleaning and analysis web app built with Flask.
 
-## Run
-    python -m venv venv
-    venv\Scripts\activate        # Mac/Linux: source venv/bin/activate
-    pip install -r requirements.txt
-    python seed.py
-    python app.py
+**Live app:** PASTE_YOUR_MAIN_VERCEL_LINK
+
+## Tech
+- Hosting: Vercel
+- Database and file storage: Supabase
+- Local development: SQLite
+
+## Run locally
+```
+python -m venv venv
+venv\Scripts\activate        # Mac/Linux: source venv/bin/activate
+pip install -r requirements.txt
+python seed.py
+python app.py
+```
 Open http://127.0.0.1:5000
 
-Demo logins (password `Password123`): `admin@example.com`, `demouser@example.com`
+## Deploy
+1. Run `schema_supabase.sql` in the Supabase SQL Editor.
+2. Create a private storage bucket named `datasets`.
+3. Import the repo into Vercel and add `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_KEY` and `SECRET_KEY`.
+
+## Demo logins
+Password: `Password123`
+- Admin: `admin@example.com`
+- User: `demouser@example.com`
 
 ## Roles
-- user: manages only their own projects, datasets and issues
-- admin: sees and manages all records, changes user roles
+- **User:** manages only their own projects, datasets and issues
+- **Admin:** sees and manages all records, changes user roles
 
 ## Who did what
 | Member | Core feature | Branch |
 |---|---|---|
-| [Zohaib Ahmad] | Projects (`features/projects.py`) | feature/projects |
-| [Chaudhry Bajwa] | Datasets (`features/datasets.py`) | feature/datasets |
-| [Mohid] | Issues (`features/issues.py`) | feature/issues |
+| Zohaib Ahmad | Projects (`features/projects.py`) | `feature/projects` |
+| Chaudhry Bajwa | Datasets (`features/datasets.py`) | `feature/datasets` |
+| Mohid | Issues (`features/issues.py`) | `feature/issues` |
 
-Shared (auth, profile, dashboard, templates): [Zohaib Ahmad, Chaudhry Bajwa, Mohid]
+Shared (auth, profile, dashboard, templates): Zohaib Ahmad, Chaudhry Bajwa, Mohid
